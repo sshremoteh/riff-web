@@ -1,0 +1,9 @@
+github/
+scripts/
+dist/
+bin/
+flake.nix
+flake.lock
+NIX.md
+.git/
+*.log

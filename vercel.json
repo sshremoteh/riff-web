@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "installCommand": "npm install --omit=dev",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{src/**,assets/**,vendor/**,search-text.js,node_modules/@braccato/**}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}
