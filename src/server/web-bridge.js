@@ -335,8 +335,8 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
   <link rel="icon" type="image/png" href="/assets/icon-512x512.png">
   <link rel="apple-touch-icon" href="/assets/icon-512x512.png">
   <script>window.__RIFF_WEB_CONFIG__ = ${JSON.stringify(webConfig)};</script>
-  <script src="/web/audio-cache.js?v=4"></script>
-  <script src="/web/browser-shim.js?v=4"></script>`;
+  <script src="/web/audio-cache.js?v=5"></script>
+  <script src="/web/browser-shim.js?v=5"></script>`;
 
   let html = rawHtml.replace(
     /<meta\s+name="viewport"[^>]*>/i,
@@ -346,13 +346,13 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
   // Inject mobile stylesheet right after styles.css
   html = html.replace(
     /<link\s+rel="stylesheet"\s+href="styles\.css">/i,
-    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/mobile.css?v=4">`
+    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/mobile.css?v=5">`
   );
 
   // Inject mobile-ui.js right after app.js in the dynamic script loader
   html = html.replace(
     /'app\.js'/,
-    `'app.js',\n        '/web/mobile-ui.js?v=4'`
+    `'app.js',\n        '/web/mobile-ui.js?v=5'`
   );
 
   return html;

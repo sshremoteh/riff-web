@@ -257,8 +257,16 @@
 
   // Mark document as web browser port
   document.documentElement.classList.add('riff-web-port');
+  const clearZoomOnMobile = () => {
+    if (window.innerWidth <= 900) {
+      document.documentElement.style.zoom = '';
+      if (document.body) document.body.style.zoom = '';
+    }
+  };
+  window.addEventListener('resize', clearZoomOnMobile);
   window.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('riff-web-mode');
+    clearZoomOnMobile();
     syncCustomThemeStyles();
   });
 
@@ -291,7 +299,11 @@
     },
 
     setZoomFactor: (factor) => {
-      if (window.innerWidth <= 900) return;
+      if (window.innerWidth <= 900) {
+        document.documentElement.style.zoom = '';
+        if (document.body) document.body.style.zoom = '';
+        return;
+      }
       const clamped = Math.max(0.7, Math.min(1.5, Number(factor) || 1));
       document.documentElement.style.zoom = String(clamped);
     },

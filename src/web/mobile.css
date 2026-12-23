@@ -24,6 +24,21 @@ body.riff-web-mode .app-layout {
   height: calc(100vh - 64px - 114px);
 }
 
+/* Stabilize synced lyrics rendering (eliminate 1-2px vertical jitter during active line transitions) */
+.blyrics--line,
+.blyrics--word,
+.lyric-line {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.blyrics--line {
+  font-weight: 700 !important;
+  will-change: transform, opacity;
+}
+
 /* Hide mobile-only elements on desktop */
 #riff-mobile-nav,
 #riff-mobile-miniplayer,
@@ -371,9 +386,15 @@ body.riff-web-mode .app-layout {
   }
 
   html, body, body.riff-web-mode {
+    zoom: 1 !important;
     width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
     height: 100dvh !important;
-    max-width: 100vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
     overflow: hidden !important;
     overscroll-behavior: none !important;
     -webkit-tap-highlight-color: transparent !important;
@@ -549,18 +570,23 @@ body.riff-web-mode .app-layout {
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
     height: calc(100dvh - 58px - var(--mob-safe-top)) !important;
     padding: 0 !important;
     margin: 0 !important;
     gap: 0 !important;
     overflow: hidden !important;
+    box-sizing: border-box !important;
   }
 
   body.riff-web-mode .main-content,
   body.riff-web-mode #main-content {
     flex: 1 1 auto !important;
     width: 100% !important;
-    max-width: 100vw !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
     height: 100% !important;
     border-radius: 0 !important;
     border: none !important;
@@ -571,11 +597,14 @@ body.riff-web-mode .app-layout {
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     background: #0b0b0e !important;
+    box-sizing: border-box !important;
   }
 
   .content-view {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
     padding: 14px 14px calc(var(--mob-nav-h) + var(--mob-mini-h) + var(--mob-safe-bottom) + 28px) 14px !important;
-    max-width: 100vw !important;
     box-sizing: border-box !important;
   }
 
@@ -626,52 +655,116 @@ body.riff-web-mode .app-layout {
     border-radius: 16px !important;
   }
 
-  /* Settings View — Horizontal Category Tabs + Full-Width Stack */
-  .settings-layout {
-    flex-direction: column !important;
-    gap: 14px !important;
+  /* Settings View — Clean Full-Screen Mobile Layout (No Desktop Blur / Overlap) */
+  #view-settings,
+  #view-settings.active,
+  #view-settings.active.modal-open {
+    position: fixed !important;
+    inset: 0 !important;
     width: 100% !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #0b0b0e !important;
+    z-index: 3400 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
   }
 
-  .settings-nav,
-  .settings-sidebar {
-    flex: none !important;
+  #view-settings .settings-view {
     width: 100% !important;
     max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    background: #0b0b0e !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: var(--mob-safe-top) 0 0 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  #view-settings .settings-layout {
+    flex-direction: column !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  #view-settings .settings-nav,
+  .settings-sidebar {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
     display: flex !important;
     flex-direction: row !important;
+    align-items: center !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     gap: 8px !important;
-    padding: 4px 2px 8px 2px !important;
+    padding: 12px 14px !important;
+    background: #121216 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     scrollbar-width: none !important;
     position: static !important;
+    box-sizing: border-box !important;
   }
-  .settings-nav::-webkit-scrollbar {
+  #view-settings .settings-nav::-webkit-scrollbar {
     display: none;
   }
 
-  .settings-nav-btn {
+  #view-settings .settings-nav .settings-nav-btn,
+  #view-settings .settings-nav .settings-nav-btn:not(#settings-nav-account) {
     flex: 0 0 auto !important;
     width: auto !important;
-    height: 38px !important;
-    min-height: 38px !important;
+    height: 36px !important;
+    min-height: 36px !important;
     padding: 0 14px !important;
     border-radius: 999px !important;
     white-space: nowrap !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  #view-settings .settings-nav .settings-nav-btn.active {
+    background: var(--mob-primary) !important;
+    color: var(--mob-on-primary) !important;
+  }
+
+  #view-settings .settings-nav .settings-nav-btn span {
+    display: inline !important;
   }
 
   #settings-nav-account.settings-account-nav-btn {
     margin-top: 0 !important;
-    height: 38px !important;
-    min-height: 38px !important;
-    max-height: 38px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
     padding: 0 12px 0 6px !important;
   }
 
-  .settings-content {
+  #view-settings .settings-pane,
+  #view-settings .settings-content {
+    flex: 1 1 auto !important;
     width: 100% !important;
     min-width: 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 14px 14px calc(var(--mob-nav-h) + var(--mob-mini-h) + var(--mob-safe-bottom) + 32px) 14px !important;
+    box-sizing: border-box !important;
+    background: #0b0b0e !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  #view-settings .settings-modal-close-btn,
+  #btn-close-settings-modal {
+    display: none !important;
   }
 
   .setting-item {
