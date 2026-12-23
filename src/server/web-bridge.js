@@ -624,6 +624,48 @@ async function handleWebRequest(req, res, parsedUrl, ctx) {
       return true;
     }
 
+    if (pathname === '/api/web/img' && req.method === 'GET') {
+      const rawUrl = parsedUrl.query && parsedUrl.query.url ? String(parsedUrl.query.url) : '';
+      let parsed;
+      try { parsed = new URL(rawUrl); } catch (_) {
+        res.writeHead(400);
+        res.end('Invalid url');
+        return true;
+      }
+      const allowedHost = /(?:^|\.)(?:googleusercontent\.com|ytimg\.com|ggpht\.com|sndcdn\.com|scdn\.co|mzstatic\.com)$/i.test(parsed.hostname);
+      if (!['http:', 'https:'].includes(parsed.protocol) || !allowedHost) {
+        res.writeHead(403);
+        res.end('Forbidden host');
+        return true;
+      }
+      const fetchImg = (u, redirects = 0) => {
+        if (redirects > 4) { res.writeHead(502); return res.end(); }
+        let p;
+        try { p = new URL(u); } catch (_) { res.writeHead(400); return res.end(); }
+        const lib = p.protocol === 'https:' ? https : http;
+        const up = lib.get(p, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+          timeout: 12000
+        }, (upRes) => {
+          if (upRes.statusCode >= 300 && upRes.statusCode < 400 && upRes.headers.location) {
+            const next = new URL(upRes.headers.location, p).toString();
+            upRes.resume();
+            return fetchImg(next, redirects + 1);
+          }
+          res.writeHead(upRes.statusCode || 200, {
+            'Content-Type': upRes.headers['content-type'] || 'image/jpeg',
+            'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+            'Access-Control-Allow-Origin': '*'
+          });
+          upRes.pipe(res);
+        });
+        up.on('error', () => { if (!res.headersSent) { res.writeHead(502); res.end(); } });
+        up.on('timeout', () => { up.destroy(); if (!res.headersSent) { res.writeHead(504); res.end(); } });
+      };
+      fetchImg(rawUrl);
+      return true;
+    }
+
     if (pathname === '/api/web/download-track' && req.method === 'GET') {
       const rawTarget = parsedUrl.query && parsedUrl.query.url ? String(parsedUrl.query.url) : '';
       const rawFilename = parsedUrl.query && parsedUrl.query.filename ? String(parsedUrl.query.filename) : '';

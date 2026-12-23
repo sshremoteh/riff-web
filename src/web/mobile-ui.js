@@ -873,7 +873,13 @@
       const artSrc = (artEl && artEl.getAttribute('src') && artEl.style.display !== 'none')
         ? artEl.src
         : ((st && st.currentTrack && (st.currentTrack.thumbnail || st.currentTrack.localThumbnail)) || '');
-      const isPlaying = !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.readyState > 0);
+      const isPlaying = !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.readyState > 1);
+      const desktopPlayBtn = document.getElementById('btn-play-pause');
+      const isLoading = Boolean(
+        (desktopPlayBtn && desktopPlayBtn.classList.contains('loading')) ||
+        (st && st.isLoadingTrack) ||
+        (audioEl && !audioEl.paused && audioEl.readyState < 3 && audioEl.networkState === 2)
+      );
       const isFav = !!(favBtn && (favBtn.classList.contains('active') || favBtn.classList.contains('favorited') || favBtn.classList.contains('is-favorite')));
 
       // Update Mini-Player
@@ -896,7 +902,10 @@
           mFallback.style.display = 'inline-flex';
         }
       }
-      if (mPlay) mPlay.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+      if (mPlay) {
+        mPlay.classList.toggle('is-loading', isLoading);
+        mPlay.innerHTML = isLoading ? ICONS.spinner : (isPlaying ? ICONS.pause : ICONS.play);
+      }
       if (mFav) {
         mFav.classList.toggle('is-fav', isFav);
         mFav.innerHTML = isFav ? ICONS.heartFilled : ICONS.heart;
@@ -921,20 +930,26 @@
           if (nCover.src !== artSrc) nCover.src = artSrc;
           nCover.style.display = 'block';
           nFallback.style.display = 'none';
-          if (nBackdrop) nBackdrop.style.backgroundImage = `url("${artSrc}")`;
+          if (nBackdrop) nBackdrop.style.backgroundImage = `url("${nCover.src}")`;
         } else {
           nCover.style.display = 'none';
           nFallback.style.display = 'inline-flex';
           if (nBackdrop) nBackdrop.style.backgroundImage = 'none';
         }
       }
-      if (nPlay) nPlay.innerHTML = isPlaying ? ICONS.pauseLg : ICONS.playLg;
+      if (nPlay) {
+        nPlay.classList.toggle('is-loading', isLoading);
+        nPlay.innerHTML = isLoading ? ICONS.spinner : (isPlaying ? ICONS.pauseLg : ICONS.playLg);
+      }
       const lTitle = document.getElementById('mob-lyrics-mini-title');
       const lArtist = document.getElementById('mob-lyrics-mini-artist');
       const lPlay = document.getElementById('mob-lyrics-play');
       if (lTitle && lTitle.textContent !== title) lTitle.textContent = title;
       if (lArtist && lArtist.textContent !== artist) lArtist.textContent = artist;
-      if (lPlay) lPlay.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+      if (lPlay) {
+        lPlay.classList.toggle('is-loading', isLoading);
+        lPlay.innerHTML = isLoading ? ICONS.spinner : (isPlaying ? ICONS.pause : ICONS.play);
+      }
       if (nFav) {
         nFav.classList.toggle('active', isFav);
         nFav.innerHTML = isFav ? ICONS.heartFilled : ICONS.heart;

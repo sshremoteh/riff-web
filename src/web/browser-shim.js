@@ -12,12 +12,22 @@
 
   const ORIGIN = window.location.origin;
   const LOCAL_API_RE = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(\/.*)?$/i;
+  const BLOCKED_IMG_HOST_RE = /^https?:\/\/[^/]*(?:googleusercontent\.com|ytimg\.com|ggpht\.com)\//i;
 
   function rewriteLocalUrl(input) {
     if (typeof input !== 'string') return input;
     const m = input.match(LOCAL_API_RE);
     if (!m) return input;
     return ORIGIN + (m[1] || '/');
+  }
+
+  function rewriteImageUrl(input) {
+    if (typeof input !== 'string') return input;
+    const localRewritten = rewriteLocalUrl(input);
+    if (BLOCKED_IMG_HOST_RE.test(localRewritten)) {
+      return `${ORIGIN}/api/web/img?url=${encodeURIComponent(localRewritten)}`;
+    }
+    return localRewritten;
   }
 
   function isSameOriginApi(urlStr) {
@@ -135,7 +145,7 @@
   }
 
   // 4. Patch HTMLMediaElement.src, HTMLImageElement.src, HTMLSourceElement.src, and setAttribute
-  function patchSrcProperty(proto) {
+  function patchSrcProperty(proto, rewriter) {
     if (!proto) return;
     const desc = Object.getOwnPropertyDescriptor(proto, 'src');
     if (!desc || !desc.set || !desc.get) return;
@@ -146,18 +156,18 @@
         return desc.get.call(this);
       },
       set(val) {
-        return desc.set.call(this, typeof val === 'string' ? rewriteLocalUrl(val) : val);
+        return desc.set.call(this, typeof val === 'string' ? rewriter(val) : val);
       }
     });
   }
-  try { patchSrcProperty(HTMLMediaElement.prototype); } catch (_) {}
-  try { patchSrcProperty(HTMLImageElement.prototype); } catch (_) {}
-  try { patchSrcProperty(HTMLSourceElement.prototype); } catch (_) {}
+  try { patchSrcProperty(HTMLMediaElement.prototype, rewriteLocalUrl); } catch (_) {}
+  try { patchSrcProperty(HTMLImageElement.prototype, rewriteImageUrl); } catch (_) {}
+  try { patchSrcProperty(HTMLSourceElement.prototype, rewriteLocalUrl); } catch (_) {}
 
   const nativeSetAttribute = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function patchedSetAttribute(name, value) {
     if (typeof name === 'string' && name.toLowerCase() === 'src' && typeof value === 'string') {
-      value = rewriteLocalUrl(value);
+      value = this.tagName === 'IMG' ? rewriteImageUrl(value) : rewriteLocalUrl(value);
     }
     return nativeSetAttribute.call(this, name, value);
   };

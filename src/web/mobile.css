@@ -1296,19 +1296,27 @@ body.riff-web-mode .app-layout {
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    padding: 12px 10px 40px 10px !important;
+    padding: 16px 12px 80px 12px !important;
     box-sizing: border-box !important;
     opacity: 1 !important;
     visibility: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
   }
 
   #riff-mobile-nowplaying .lyric-line,
   #riff-mobile-nowplaying .lyrics-line {
-    font-size: 22px !important;
-    line-height: 1.42 !important;
+    font-size: 21px !important;
+    line-height: 1.38 !important;
     font-weight: 700 !important;
-    padding: 8px 4px !important;
+    padding: 6px 2px !important;
     text-align: left !important;
+  }
+
+  .mob-mini-btn.is-loading svg,
+  .mob-np-ctrl.is-loading svg,
+  .mob-np-icon-btn.is-loading svg {
+    animation: riffSpin 0.8s linear infinite;
   }
 
   /* Compact mini controls at bottom of Mobile Lyrics pane */
