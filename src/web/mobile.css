@@ -1309,8 +1309,22 @@ body.riff-web-mode .app-layout {
     font-size: 21px !important;
     line-height: 1.38 !important;
     font-weight: 700 !important;
-    padding: 6px 2px !important;
+    padding: 7px 6px !important;
     text-align: left !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    opacity: max(var(--opacity, 0.45), 0.42) !important;
+    filter: none !important;
+  }
+
+  #riff-mobile-nowplaying .lyric-line.active,
+  #riff-mobile-nowplaying .lyrics-line.active {
+    opacity: 1 !important;
+    filter: none !important;
   }
 
   .mob-mini-btn.is-loading svg,
