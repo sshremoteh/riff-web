@@ -15,6 +15,7 @@ const NODE_MODULES_DIR = path.join(ROOT_DIR, 'node_modules');
 const VENDOR_DIR = path.join(ROOT_DIR, 'vendor');
 
 const platformPaths = require('../shared/platform');
+const { handleRestApiRequest } = require('./rest-api');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -335,8 +336,8 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
   <link rel="icon" type="image/png" href="/assets/icon-512x512.png">
   <link rel="apple-touch-icon" href="/assets/icon-512x512.png">
   <script>window.__RIFF_WEB_CONFIG__ = ${JSON.stringify(webConfig)};</script>
-  <script src="/web/audio-cache.js?v=5"></script>
-  <script src="/web/browser-shim.js?v=5"></script>`;
+  <script src="/web/audio-cache.js?v=6"></script>
+  <script src="/web/browser-shim.js?v=6"></script>`;
 
   let html = rawHtml.replace(
     /<meta\s+name="viewport"[^>]*>/i,
@@ -346,13 +347,13 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
   // Inject mobile stylesheet right after styles.css
   html = html.replace(
     /<link\s+rel="stylesheet"\s+href="styles\.css">/i,
-    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/mobile.css?v=5">`
+    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/mobile.css?v=6">`
   );
 
   // Inject mobile-ui.js right after app.js in the dynamic script loader
   html = html.replace(
     /'app\.js'/,
-    `'app.js',\n        '/web/mobile-ui.js?v=5'`
+    `'app.js',\n        '/web/mobile-ui.js?v=6'`
   );
 
   return html;
@@ -360,6 +361,11 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
 
 async function handleWebRequest(req, res, parsedUrl, ctx) {
   const pathname = parsedUrl.pathname || '/';
+
+  // 0. Public REST API (/api/v1/*) & Interactive Docs (/docs)
+  if (await handleRestApiRequest(req, res, parsedUrl, ctx)) {
+    return true;
+  }
 
   // 1. PWA manifest
   if (pathname === '/manifest.json') {

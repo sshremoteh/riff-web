@@ -694,32 +694,42 @@ body.riff-web-mode .app-layout {
     min-height: 0 !important;
   }
 
-  #view-settings .settings-nav,
-  .settings-sidebar {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav,
+  html.riff-web-port body.riff-web-mode #view-settings .settings-sidebar {
     flex: 0 0 auto !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
-    max-height: none !important;
+    min-height: 0 !important;
+    max-height: 64px !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    justify-content: flex-start !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     gap: 8px !important;
-    padding: 12px 14px !important;
+    padding: 10px 14px !important;
     background: #121216 !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
     scrollbar-width: none !important;
     position: static !important;
     box-sizing: border-box !important;
   }
-  #view-settings .settings-nav::-webkit-scrollbar {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav::-webkit-scrollbar {
     display: none;
   }
 
-  #view-settings .settings-nav .settings-nav-btn,
-  #view-settings .settings-nav .settings-nav-btn:not(#settings-nav-account) {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav .settings-search-wrap,
+  html.riff-web-port body.riff-web-mode #view-settings .settings-search-box {
+    flex: 0 0 160px !important;
+    width: 160px !important;
+    height: 36px !important;
+    margin: 0 !important;
+  }
+
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav .settings-nav-btn,
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav .settings-nav-btn:not(#settings-nav-account) {
     flex: 0 0 auto !important;
     width: auto !important;
     height: 36px !important;
@@ -730,12 +740,12 @@ body.riff-web-mode .app-layout {
     background: rgba(255, 255, 255, 0.06) !important;
   }
 
-  #view-settings .settings-nav .settings-nav-btn.active {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav .settings-nav-btn.active {
     background: var(--mob-primary) !important;
     color: var(--mob-on-primary) !important;
   }
 
-  #view-settings .settings-nav .settings-nav-btn span {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-nav .settings-nav-btn span {
     display: inline !important;
   }
 
@@ -747,19 +757,28 @@ body.riff-web-mode .app-layout {
     padding: 0 12px 0 6px !important;
   }
 
-  #view-settings .settings-pane,
-  #view-settings .settings-content {
+  html.riff-web-port body.riff-web-mode #view-settings .settings-pane,
+  html.riff-web-port body.riff-web-mode #view-settings .settings-content {
+    display: block !important;
     flex: 1 1 auto !important;
     width: 100% !important;
+    height: auto !important;
     min-width: 0 !important;
     min-height: 0 !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
     padding: 14px 14px calc(var(--mob-nav-h) + var(--mob-mini-h) + var(--mob-safe-bottom) + 32px) 14px !important;
     box-sizing: border-box !important;
     background: #0b0b0e !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  html.riff-web-port body.riff-web-mode #view-settings .settings-footer {
+    display: none !important;
   }
 
   #view-settings .settings-modal-close-btn,
