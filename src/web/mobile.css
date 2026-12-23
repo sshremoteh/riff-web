@@ -608,31 +608,247 @@ body.riff-web-mode .app-layout {
     box-sizing: border-box !important;
   }
 
-  /* Responsive Cards, Grids, & Track Rows */
+  /* Responsive Cards, Grids, & Universal Native Mobile Track Rows */
   .cards-grid,
   .albums-grid,
   .playlists-grid,
   .discover-grid,
-  .home-cards-grid {
+  .home-cards-grid,
+  .artist-albums-grid,
+  #unified-library-grid,
+  .unified-library-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
   }
 
-  .track-row,
-  .track-item,
-  .queue-item {
-    min-height: 58px !important;
-    padding: 8px 10px !important;
-    border-radius: 14px !important;
-    gap: 10px !important;
+  html.riff-web-port body.riff-web-mode:not(#_x) #unified-library-grid,
+  html.riff-web-port body.riff-web-mode:not(#_x) .unified-library-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  .track-row .track-album,
-  .track-row .track-date,
-  .track-item .track-album,
-  .track-duration-col {
+  html.riff-web-port body.riff-web-mode:not(#_x) #unified-library-grid .sp-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .unified-library-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .unified-library-title {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+
+  #btn-unified-lib-create {
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Hide desktop table headers & desktop-only columns (Album, Plays, Date, Track #) */
+  html.riff-web-port body.riff-web-mode:not(#_x) .sp-tracks-table-head,
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row-col-album,
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row-col-plays,
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row-col-date,
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row-num,
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row-index {
     display: none !important;
+  }
+
+  /* Force clean native Flexbox track rows across EVERY view (Home, Search, Artist, Album, Playlist, Liked, Local, Queue) */
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row,
+  html.riff-web-port body.riff-web-mode:not(#_x) :is(#favorites-tracks-list, #playlist-tracks-list, #artist-tracks-list, #artist-popular-tracks-list, #artist-all-tracks-list, #artist-cat-tracks-list, #search-tracks-list, #album-tracks-list, #local-tracks-list, #history-tracks-list, #queue-tracks-list) .track-row {
+    display: flex !important;
+    grid-template-columns: none !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 60px !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-thumb-wrap {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-title-row {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-title {
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    max-width: 100% !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-artist-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-artist {
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-duration {
+    font-size: 12px !important;
+    color: rgba(255, 255, 255, 0.52) !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-left: 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  html.riff-web-port body.riff-web-mode:not(#_x) .track-row .track-row-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    flex-shrink: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  /* Hide duplicate inner back buttons on mobile (top-nav Back button handles all views) */
+  #btn-back-artist,
+  #btn-back-album,
+  #btn-back-playlist {
+    display: none !important;
+  }
+
+  /* Artist Page Mobile Polish */
+  #view-artist {
+    padding: 0 0 calc(var(--mob-nav-h) + var(--mob-mini-h) + var(--mob-safe-bottom) + 28px) 0 !important;
+  }
+
+  #view-artist .artist-hero-wrap {
+    padding: 12px 12px 0 12px !important;
+  }
+
+  #view-artist .artist-hero {
+    min-height: 220px !important;
+    border-radius: 20px !important;
+    padding: 18px !important;
+    justify-content: flex-end !important;
+  }
+
+  #view-artist .artist-title {
+    font-size: 28px !important;
+    line-height: 1.15 !important;
+  }
+
+  #view-artist .artist-content-section,
+  #artist-main-content {
+    padding: 12px 12px 0 12px !important;
+    gap: 22px !important;
+    box-sizing: border-box !important;
+  }
+
+  #view-artist .artist-section-title {
+    font-size: 20px !important;
+  }
+
+  #view-artist .artist-albums-shelf,
+  #view-artist .artist-similar-shelf,
+  .search-albums-row {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 12px !important;
+    padding-bottom: 6px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  #view-artist .artist-albums-shelf::-webkit-scrollbar,
+  #view-artist .artist-similar-shelf::-webkit-scrollbar,
+  .search-albums-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  #view-artist .search-album-card {
+    flex: 0 0 140px !important;
+    width: 140px !important;
+  }
+
+  /* Search Filter Chips & Results */
+  .search-filter-chips {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding-bottom: 8px !important;
+    scrollbar-width: none !important;
+  }
+  .search-filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Context Menus & Dropdowns — keep strictly inside mobile viewport */
+  .context-menu,
+  .track-context-menu,
+  .m3-dropdown-menu {
+    max-width: calc(100vw - 24px) !important;
+    max-height: 65dvh !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Audio FX / Equalizer Modal — Mobile Bottom Sheet Friendly */
+  #audio-settings-modal .eq-bands-container,
+  #audio-settings-modal .eq-sliders-row {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 8px !important;
   }
 
   /* Hero Headers (Playlist / Album / Artist / Favorites) */
@@ -789,6 +1005,12 @@ body.riff-web-mode .app-layout {
   .setting-item {
     flex-wrap: wrap !important;
     gap: 10px !important;
+  }
+
+  .setting-item .setting-info,
+  .setting-item .setting-text {
+    flex: 1 1 200px !important;
+    min-width: 180px !important;
   }
 
   /* Modals -> Native Bottom Sheets on Mobile */
