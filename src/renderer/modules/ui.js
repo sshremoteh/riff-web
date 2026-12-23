@@ -11929,6 +11929,10 @@ function bindCoverHoldZoom(wrapEl) {
   }
 
   function renderToolsToast(mode, opts = {}) {
+    return;
+  }
+
+  function _unusedRenderToolsToast(mode, opts = {}) {
     const container = document.getElementById('toast-container');
     if (!container) return;
     clearToolsToastAutoClose();
@@ -12213,32 +12217,10 @@ function bindCoverHoldZoom(wrapEl) {
   }
 
   async function checkToolsStatus(promptUser = false) {
-    if (!state.serverPort) return;
-    try {
-      const res = await fetch(`http://127.0.0.1:${state.serverPort}/api/tools/status`);
-      const status = await res.json();
-      updateToolsUI(status);
-
-      const prog = status.progress || {};
-      const isDownloading = prog.status === 'downloading';
-      const isYtDlp = Boolean(status.ytdlp !== undefined ? status.ytdlp : status.ytDlp);
-      const isFfmpeg = Boolean(status.ffmpeg || status.ffmpegOptional);
-
-      if (isDownloading) {
-        state.toolsReady = false;
-        pollToolsStatus();
-      } else if (!isYtDlp || !isFfmpeg) {
-        state.toolsReady = false;
-        if (!toolsPromptDismissed && (promptUser || !toolsStartupPromptHandled)) {
-          toolsStartupPromptHandled = true;
-          toolsToastHidden = false;
-          renderToolsToast('prompt');
-        }
-      } else {
-        state.toolsReady = true;
-        toolsStartupPromptHandled = true;
-      }
-    } catch (e) {}
+    state.toolsReady = true;
+    toolsStartupPromptHandled = true;
+    toolsPromptDismissed = true;
+    return;
   }
 
   var btnInstallTools = document.getElementById('btn-install-tools');

@@ -15743,12 +15743,18 @@ async function requestHandler(req, res) {
 
   if (parsedUrl.pathname === '/api/tools-status' || parsedUrl.pathname === '/api/tools/status') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
+    if (IS_WEB_MODE) {
+      return res.end(JSON.stringify({ ytdlp: true, ytDlp: true, ffmpeg: true, ffmpegOptional: true, ready: true, progress: { status: 'idle' } }));
+    }
     return res.end(JSON.stringify(require('./tools').toolsStatus()));
   }
 
   if (parsedUrl.pathname === '/api/tools-install' || parsedUrl.pathname === '/api/tools/install') {
-    require('./tools').ensureTools().catch(() => {});
     res.writeHead(200, { 'Content-Type': 'application/json' });
+    if (IS_WEB_MODE) {
+      return res.end(JSON.stringify({ started: false, disabled: true }));
+    }
+    require('./tools').ensureTools().catch(() => {});
     return res.end(JSON.stringify({ started: true }));
   }
 

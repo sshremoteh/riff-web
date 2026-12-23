@@ -9,7 +9,10 @@ body.riff-web-mode #titlebar {
 
 body.riff-web-mode #top-nav-window-controls,
 body.riff-web-mode .window-controls,
-body.riff-web-mode #btn-mini-player {
+body.riff-web-mode #btn-mini-player,
+body.riff-web-mode #riff-tools-toast,
+body.riff-web-mode .riff-tools-toast,
+body.riff-web-mode #btn-install-tools {
   display: none !important;
 }
 
