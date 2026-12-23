@@ -340,6 +340,17 @@
 
         <div class="mob-np-pane" id="mob-np-pane-lyrics">
           <div class="mob-np-lyrics-host" id="mob-np-lyrics-host"></div>
+          <div class="mob-lyrics-mini-ctrl">
+            <div class="mob-lyrics-mini-info">
+              <div class="mob-lyrics-mini-title" id="mob-lyrics-mini-title">No track playing</div>
+              <div class="mob-lyrics-mini-artist" id="mob-lyrics-mini-artist">Select a track to listen</div>
+            </div>
+            <div class="mob-lyrics-mini-btns">
+              <button type="button" class="mob-np-icon-btn" id="mob-lyrics-prev" aria-label="Previous">${ICONS.prev}</button>
+              <button type="button" class="mob-np-icon-btn active" id="mob-lyrics-play" aria-label="Play or pause">${ICONS.play}</button>
+              <button type="button" class="mob-np-icon-btn" id="mob-lyrics-next" aria-label="Next">${ICONS.nextSm}</button>
+            </div>
+          </div>
         </div>
 
         <div class="mob-np-pane" id="mob-np-pane-queue">
@@ -357,9 +368,14 @@
     function dockRightPanelForMobile(shouldDock) {
       if (!rightPanel || !rightPanelOriginalParent || !lyricsHost) return;
       if (shouldDock && window.innerWidth <= MOBILE_BP) {
+        rightPanel.classList.remove('hidden', 'cover-mode', 'rp-cover-only');
         if (rightPanel.parentElement !== lyricsHost) {
-          rightPanel.classList.remove('hidden');
           lyricsHost.appendChild(rightPanel);
+        }
+        // Trigger lyrics refresh if lyrics container is currently empty and a track is loaded
+        const lc = document.getElementById('lyrics-container');
+        if (lc && !lc.textContent.trim() && window.state && window.state.currentTrack && typeof window.loadLyrics === 'function') {
+          try { window.loadLyrics(window.state.currentTrack); } catch (_) {}
         }
       } else if (rightPanel.parentElement !== rightPanelOriginalParent) {
         rightPanelOriginalParent.appendChild(rightPanel);
@@ -468,6 +484,9 @@
     document.getElementById('mob-np-play').addEventListener('click', () => clickEl('btn-play-pause'));
     document.getElementById('mob-np-prev').addEventListener('click', () => clickEl('btn-prev'));
     document.getElementById('mob-np-next').addEventListener('click', () => clickEl('btn-next'));
+    document.getElementById('mob-lyrics-play').addEventListener('click', () => clickEl('btn-play-pause'));
+    document.getElementById('mob-lyrics-prev').addEventListener('click', () => clickEl('btn-prev'));
+    document.getElementById('mob-lyrics-next').addEventListener('click', () => clickEl('btn-next'));
     document.getElementById('mob-np-shuffle').addEventListener('click', () => clickEl('btn-shuffle'));
     document.getElementById('mob-np-repeat').addEventListener('click', () => clickEl('btn-repeat'));
     document.getElementById('mob-np-fav').addEventListener('click', () => clickEl('btn-toggle-fav'));
@@ -900,6 +919,12 @@
         }
       }
       if (nPlay) nPlay.innerHTML = isPlaying ? ICONS.pauseLg : ICONS.playLg;
+      const lTitle = document.getElementById('mob-lyrics-mini-title');
+      const lArtist = document.getElementById('mob-lyrics-mini-artist');
+      const lPlay = document.getElementById('mob-lyrics-play');
+      if (lTitle && lTitle.textContent !== title) lTitle.textContent = title;
+      if (lArtist && lArtist.textContent !== artist) lArtist.textContent = artist;
+      if (lPlay) lPlay.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
       if (nFav) {
         nFav.classList.toggle('active', isFav);
         nFav.innerHTML = isFav ? ICONS.heartFilled : ICONS.heart;

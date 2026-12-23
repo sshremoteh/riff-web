@@ -1226,32 +1226,132 @@ body.riff-web-mode .app-layout {
     transform: scale(0.95);
   }
 
-  /* Mobile Lyrics Pane inside Now Playing */
+  /* Mobile Lyrics Pane inside Now Playing — Pure Clean Synced Lyrics Only */
   .mob-np-lyrics-host {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 12px 4px 28px 4px;
-    border-radius: 18px;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0 12px 0;
   }
 
-  /* When right-panel is docked into Now Playing Lyrics pane */
+  /* Hide ALL desktop right-panel chrome (header buttons, credits card, banner, cover) */
   #riff-mobile-nowplaying .right-panel {
     display: flex !important;
+    flex-direction: column !important;
     position: static !important;
     width: 100% !important;
-    height: 100% !important;
+    min-width: 0 !important;
     max-width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
   }
 
+  #riff-mobile-nowplaying .right-panel-header,
   #riff-mobile-nowplaying .right-panel-banner,
-  #riff-mobile-nowplaying .right-panel-artwork-box {
+  #riff-mobile-nowplaying .right-panel-artwork-box,
+  #riff-mobile-nowplaying .rp-credits-card,
+  #riff-mobile-nowplaying #rp-credits-card,
+  #riff-mobile-nowplaying .panel-resize-edge,
+  #riff-mobile-nowplaying #np-visualizer-canvas {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  #riff-mobile-nowplaying .lyrics-section,
+  #riff-mobile-nowplaying .right-panel.lyrics-empty .lyrics-section,
+  body.lyrics-fullscreen-only #riff-mobile-nowplaying .lyrics-section {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden !important;
+  }
+
+  #riff-mobile-nowplaying .lyrics-container,
+  #riff-mobile-nowplaying #lyrics-container,
+  #riff-mobile-nowplaying .right-panel.lyrics-empty .lyrics-container,
+  body.lyrics-fullscreen-only #riff-mobile-nowplaying #lyrics-container {
+    display: block !important;
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 18px 8px 40px 8px !important;
+    box-sizing: border-box !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
+  }
+
+  #riff-mobile-nowplaying .lyric-line,
+  #riff-mobile-nowplaying .lyrics-line {
+    font-size: 22px !important;
+    line-height: 1.42 !important;
+    font-weight: 700 !important;
+    padding: 8px 4px !important;
+    text-align: left !important;
+  }
+
+  /* Compact mini controls at bottom of Mobile Lyrics pane */
+  .mob-lyrics-mini-ctrl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  .mob-lyrics-mini-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mob-lyrics-mini-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mob-lyrics-mini-artist {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mob-lyrics-mini-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   /* Mobile Queue Pane inside Now Playing */
