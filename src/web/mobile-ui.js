@@ -360,35 +360,121 @@
     `;
     document.body.appendChild(np);
 
-    // Track right-panel docking so we can mount Riff's live lyrics inside Now Playing on mobile
-    const rightPanel = document.getElementById('right-panel');
-    const rightPanelOriginalParent = rightPanel ? rightPanel.parentElement : null;
+    // Native Mobile Synced Lyrics renderer (reads window.state.syncedLyrics directly — zero clipping!)
     const lyricsHost = document.getElementById('mob-np-lyrics-host');
+    let mobLyricsSig = '';
+    let mobLyricsLines = [];
+    let mobActiveLyricIdx = -1;
+    let mobLyricsUserScrollUntil = 0;
 
-    function dockRightPanelForMobile(shouldDock) {
-      if (!rightPanel || !rightPanelOriginalParent || !lyricsHost) return;
-      if (shouldDock && window.innerWidth <= MOBILE_BP) {
-        rightPanel.classList.remove('hidden', 'cover-mode', 'rp-cover-only');
-        if (rightPanel.parentElement !== lyricsHost) {
-          lyricsHost.appendChild(rightPanel);
+    if (lyricsHost) {
+      const pauseAutoScroll = () => { mobLyricsUserScrollUntil = Date.now() + 4500; };
+      lyricsHost.addEventListener('touchstart', pauseAutoScroll, { passive: true });
+      lyricsHost.addEventListener('wheel', pauseAutoScroll, { passive: true });
+    }
+
+    function renderMobileLyrics(force = false) {
+      if (!lyricsHost) return;
+      const st = window.state;
+      const raw = (st && Array.isArray(st.syncedLyrics)) ? st.syncedLyrics : [];
+      const trackKey = (st && st.currentTrack) ? `${st.currentTrack.id || ''}|${st.currentTrack.title || ''}` : '';
+      const valid = raw.filter((l) => l && !l.isGap && String(l.text || '').trim().length > 0);
+      const sig = `${trackKey}|${valid.length}|${valid[0] ? valid[0].text : ''}`;
+
+      if (!force && sig === mobLyricsSig) return;
+      mobLyricsSig = sig;
+      mobActiveLyricIdx = -1;
+      mobLyricsLines = [];
+      lyricsHost.innerHTML = '';
+
+      if (!valid.length) {
+        lyricsHost.innerHTML = '<div class="mob-lyric-empty">Текст песни загружается или недоступен для этого трека</div>';
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      valid.forEach((line, idx) => {
+        const div = document.createElement('div');
+        div.className = 'mob-lyric-line';
+        const lineTime = Number(line.time !== undefined ? line.time : (line.start || 0));
+        const words = Array.isArray(line.words) && line.words.length > 0 ? line.words : null;
+        const wordSpans = [];
+
+        if (words) {
+          words.forEach((w, wIdx) => {
+            const span = document.createElement('span');
+            span.className = 'mob-lyric-word';
+            const txt = String(w.text !== undefined ? w.text : (w.word || ''));
+            span.textContent = txt + (wIdx < words.length - 1 && !txt.endsWith(' ') ? ' ' : '');
+            div.appendChild(span);
+            wordSpans.push({
+              el: span,
+              start: Number(w.start !== undefined ? w.start : (w.time !== undefined ? w.time : lineTime))
+            });
+          });
+        } else {
+          div.textContent = String(line.text || '').trim();
         }
-        if (window.state) {
-          window.state.isRightPanelOpen = true;
-          window.state.forceLyricsScroll = true;
-          window.state.forceSnapLyrics = true;
-          window.state.lastActiveLyricIdx = -1;
-        }
-        const lc = document.getElementById('lyrics-container');
-        if (lc && !lc.textContent.trim() && window.state && window.state.currentTrack && typeof window.loadLyrics === 'function') {
-          try { window.loadLyrics(window.state.currentTrack); } catch (_) {}
-        }
-        requestAnimationFrame(() => {
-          window.dispatchEvent(new Event('resize'));
+
+        div.addEventListener('click', () => {
           const a = document.getElementById('native-audio');
-          if (a) a.dispatchEvent(new Event('timeupdate'));
+          if (a && Number.isFinite(lineTime) && lineTime >= 0) {
+            a.currentTime = lineTime;
+            if (a.paused) a.play().catch(() => {});
+            mobLyricsUserScrollUntil = 0;
+            updateMobileLyricsHighlight();
+          }
         });
-      } else if (rightPanel.parentElement !== rightPanelOriginalParent) {
-        rightPanelOriginalParent.appendChild(rightPanel);
+
+        frag.appendChild(div);
+        mobLyricsLines.push({ el: div, time: lineTime, wordSpans });
+      });
+      lyricsHost.appendChild(frag);
+      updateMobileLyricsHighlight(true);
+    }
+
+    function updateMobileLyricsHighlight(snap = false) {
+      if (!lyricsHost || !np.classList.contains('open')) return;
+      const lyricsPane = document.getElementById('mob-np-pane-lyrics');
+      if (!lyricsPane || !lyricsPane.classList.contains('active')) return;
+
+      renderMobileLyrics(false);
+      if (!mobLyricsLines.length) return;
+
+      const a = document.getElementById('native-audio');
+      const curTime = a && Number.isFinite(a.currentTime) ? a.currentTime : 0;
+
+      let activeIdx = -1;
+      for (let i = 0; i < mobLyricsLines.length; i++) {
+        if (curTime + 0.15 >= mobLyricsLines[i].time) activeIdx = i;
+        else break;
+      }
+
+      if (activeIdx !== mobActiveLyricIdx) {
+        mobActiveLyricIdx = activeIdx;
+        for (let i = 0; i < mobLyricsLines.length; i++) {
+          const item = mobLyricsLines[i];
+          item.el.classList.toggle('is-active', i === activeIdx);
+          item.el.classList.toggle('is-past', activeIdx >= 0 && i < activeIdx);
+        }
+        if (activeIdx >= 0 && Date.now() > mobLyricsUserScrollUntil) {
+          try {
+            mobLyricsLines[activeIdx].el.scrollIntoView({
+              behavior: snap ? 'auto' : 'smooth',
+              block: 'center'
+            });
+          } catch (_) {}
+        }
+      }
+
+      if (activeIdx >= 0) {
+        const activeItem = mobLyricsLines[activeIdx];
+        if (activeItem.wordSpans && activeItem.wordSpans.length) {
+          for (let w = 0; w < activeItem.wordSpans.length; w++) {
+            const ws = activeItem.wordSpans[w];
+            ws.el.classList.toggle('is-sung', curTime + 0.08 >= ws.start);
+          }
+        }
       }
     }
 
@@ -401,7 +487,6 @@
 
     function closeNowPlaying() {
       np.classList.remove('open');
-      dockRightPanelForMobile(false);
     }
 
     function setNpTab(tabName) {
@@ -412,9 +497,8 @@
         pane.classList.toggle('active', pane.id === `mob-np-pane-${tabName}`);
       });
       if (tabName === 'lyrics') {
-        dockRightPanelForMobile(true);
-      } else {
-        dockRightPanelForMobile(false);
+        mobLyricsUserScrollUntil = 0;
+        renderMobileLyrics(true);
       }
       if (tabName === 'queue') {
         renderMobileQueue();
@@ -860,6 +944,7 @@
     let lastMediaMetaKey = '';
     function syncPlaybackUI() {
       syncMobileBackButtons();
+      updateMobileLyricsHighlight(false);
       const titleEl = document.getElementById('playbar-title');
       const artistEl = document.getElementById('playbar-artist');
       const artEl = document.getElementById('playbar-artwork');

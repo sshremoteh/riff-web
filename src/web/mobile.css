@@ -1226,105 +1226,72 @@ body.riff-web-mode .app-layout {
     transform: scale(0.95);
   }
 
-  /* Mobile Lyrics Pane inside Now Playing — Pure Clean Synced Lyrics Only */
+  /* Mobile Lyrics Pane inside Now Playing — Native Full-Height Synced Lyrics */
   .mob-np-lyrics-host {
     flex: 1 1 auto;
     min-height: 0;
     height: 100%;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
-    padding: 4px 0 12px 0;
+    gap: 14px;
+    padding: 20px 6px 40vh 6px;
+    box-sizing: border-box;
+    scrollbar-width: none;
+  }
+  .mob-np-lyrics-host::-webkit-scrollbar {
+    display: none;
   }
 
-  /* Hide ALL desktop right-panel chrome (header buttons, credits card, banner, cover) */
-  #riff-mobile-nowplaying .right-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    position: static !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    flex: 1 1 auto !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
+  .mob-lyric-line {
+    font-size: 22px;
+    line-height: 1.38;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.42);
+    text-align: left;
+    padding: 4px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    transition: color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: left center;
+    flex-shrink: 0;
   }
 
-  #riff-mobile-nowplaying .right-panel-header,
-  #riff-mobile-nowplaying .right-panel-banner,
-  #riff-mobile-nowplaying .right-panel-artwork-box,
-  #riff-mobile-nowplaying .rp-credits-card,
-  #riff-mobile-nowplaying #rp-credits-card,
-  #riff-mobile-nowplaying .panel-resize-edge,
-  #riff-mobile-nowplaying #np-visualizer-canvas {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
+  .mob-lyric-line:active {
+    background: rgba(255, 255, 255, 0.08);
   }
 
-  #riff-mobile-nowplaying .lyrics-section,
-  #riff-mobile-nowplaying .right-panel.lyrics-empty .lyrics-section,
-  body.lyrics-fullscreen-only #riff-mobile-nowplaying .lyrics-section {
-    display: flex !important;
-    flex-direction: column !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    height: 100% !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    overflow: hidden !important;
+  .mob-lyric-line.is-past {
+    color: rgba(255, 255, 255, 0.34);
   }
 
-  #riff-mobile-nowplaying .lyrics-container,
-  #riff-mobile-nowplaying #lyrics-container,
-  #riff-mobile-nowplaying .right-panel.lyrics-empty .lyrics-container,
-  body.lyrics-fullscreen-only #riff-mobile-nowplaying #lyrics-container {
-    position: relative !important;
-    display: block !important;
-    flex: 1 1 auto !important;
-    height: 100% !important;
-    min-height: 240px !important;
-    width: 100% !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding: 16px 12px 80px 12px !important;
-    box-sizing: border-box !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    mask-image: none !important;
-    -webkit-mask-image: none !important;
+  .mob-lyric-line.is-active {
+    color: #ffffff;
+    transform: scale(1.02);
   }
 
-  #riff-mobile-nowplaying .lyric-line,
-  #riff-mobile-nowplaying .lyrics-line {
-    font-size: 21px !important;
-    line-height: 1.38 !important;
-    font-weight: 700 !important;
-    padding: 7px 6px !important;
-    text-align: left !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    overflow-wrap: break-word !important;
-    opacity: max(var(--opacity, 0.45), 0.42) !important;
-    filter: none !important;
+  .mob-lyric-word {
+    color: rgba(255, 255, 255, 0.46);
+    transition: color 120ms ease;
   }
 
-  #riff-mobile-nowplaying .lyric-line.active,
-  #riff-mobile-nowplaying .lyrics-line.active {
-    opacity: 1 !important;
-    filter: none !important;
+  .mob-lyric-line.is-active .mob-lyric-word.is-sung {
+    color: #ffffff;
+  }
+
+  .mob-lyric-empty {
+    margin: auto;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 40px 16px;
+    line-height: 1.5;
   }
 
   .mob-mini-btn.is-loading svg,
