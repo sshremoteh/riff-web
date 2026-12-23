@@ -372,11 +372,21 @@
         if (rightPanel.parentElement !== lyricsHost) {
           lyricsHost.appendChild(rightPanel);
         }
-        // Trigger lyrics refresh if lyrics container is currently empty and a track is loaded
+        if (window.state) {
+          window.state.isRightPanelOpen = true;
+          window.state.forceLyricsScroll = true;
+          window.state.forceSnapLyrics = true;
+          window.state.lastActiveLyricIdx = -1;
+        }
         const lc = document.getElementById('lyrics-container');
         if (lc && !lc.textContent.trim() && window.state && window.state.currentTrack && typeof window.loadLyrics === 'function') {
           try { window.loadLyrics(window.state.currentTrack); } catch (_) {}
         }
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+          const a = document.getElementById('native-audio');
+          if (a) a.dispatchEvent(new Event('timeupdate'));
+        });
       } else if (rightPanel.parentElement !== rightPanelOriginalParent) {
         rightPanelOriginalParent.appendChild(rightPanel);
       }

@@ -1287,19 +1287,19 @@ body.riff-web-mode .app-layout {
   #riff-mobile-nowplaying #lyrics-container,
   #riff-mobile-nowplaying .right-panel.lyrics-empty .lyrics-container,
   body.lyrics-fullscreen-only #riff-mobile-nowplaying #lyrics-container {
+    position: relative !important;
     display: block !important;
     flex: 1 1 auto !important;
     height: 100% !important;
+    min-height: 240px !important;
     width: 100% !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch !important;
-    padding: 18px 8px 40px 8px !important;
+    padding: 12px 10px 40px 10px !important;
     box-sizing: border-box !important;
     opacity: 1 !important;
     visibility: visible !important;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 90%, transparent 100%);
   }
 
   #riff-mobile-nowplaying .lyric-line,
