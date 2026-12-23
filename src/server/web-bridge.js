@@ -326,34 +326,28 @@ function buildInjectedIndexHtml({ serverToken, activePort }) {
   };
 
   const headInjection = `
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0d0d10">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Riff">
-  <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/assets/icon-512x512.png">
-  <link rel="apple-touch-icon" href="/assets/icon-512x512.png">
   <script>window.__RIFF_WEB_CONFIG__ = ${JSON.stringify(webConfig)};</script>
-  <script src="/web/audio-cache.js?v=9"></script>
-  <script src="/web/browser-shim.js?v=9"></script>`;
+  <script src="/web/audio-cache.js?v=10"></script>
+  <script src="/web/browser-shim.js?v=10"></script>`;
 
   let html = rawHtml.replace(
     /<meta\s+name="viewport"[^>]*>/i,
     headInjection
   );
 
-  // Inject mobile stylesheet right after styles.css
+  // Inject desktop web stylesheet right after styles.css
   html = html.replace(
     /<link\s+rel="stylesheet"\s+href="styles\.css">/i,
-    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/mobile.css?v=9">`
+    `<link rel="stylesheet" href="styles.css">\n  <link rel="stylesheet" href="/web/web-desktop.css?v=10">`
   );
 
-  // Inject mobile-ui.js right after app.js in the dynamic script loader
+  // Inject desktop web tools right after app.js in the dynamic script loader
   html = html.replace(
     /'app\.js'/,
-    `'app.js',\n        '/web/mobile-ui.js?v=9'`
+    `'app.js',\n        '/web/web-desktop.js?v=10'`
   );
 
   return html;
