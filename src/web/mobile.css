@@ -28,7 +28,9 @@ body.riff-web-mode .app-layout {
 #riff-mobile-nav,
 #riff-mobile-miniplayer,
 #riff-mobile-nowplaying,
-#riff-mobile-platform-btn {
+#riff-mobile-platform-btn,
+#riff-mobile-back-btn,
+#riff-mobile-tvk-back {
   display: none;
 }
 
@@ -450,6 +452,69 @@ body.riff-web-mode .app-layout {
     min-width: 0 !important;
   }
 
+  /* Mobile Back Button in Top Nav */
+  #riff-mobile-back-btn {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #1a1a20;
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 110ms ease-out, background-color 140ms ease;
+  }
+  #riff-mobile-back-btn.visible {
+    display: inline-flex !important;
+  }
+  #riff-mobile-back-btn:active {
+    transform: scale(0.92);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Floating Back Button for Fullscreen TV Karaoke / Lyrics Overlay */
+  #riff-mobile-tvk-back {
+    display: inline-flex !important;
+    position: fixed !important;
+    top: calc(14px + var(--mob-safe-top)) !important;
+    left: 14px !important;
+    z-index: 999999 !important;
+    height: 42px !important;
+    padding: 0 14px 0 10px !important;
+    gap: 6px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    background: rgba(16, 16, 22, 0.78) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+    transition: transform 110ms ease-out !important;
+  }
+  #riff-mobile-tvk-back:active {
+    transform: scale(0.94) !important;
+  }
+  #riff-mobile-tvk-back.hidden {
+    display: none !important;
+  }
+
+  /* Remove muddy side-edge vignette/glow on mobile */
+  .ambient-bg,
+  #ambient-bg,
+  .bg-canvas,
+  #bg-canvas {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
   /* Mobile Platform Switcher Pill */
   #riff-mobile-platform-btn {
     display: inline-flex !important;
@@ -846,7 +911,7 @@ body.riff-web-mode .app-layout {
     position: fixed;
     inset: 0;
     z-index: 4200;
-    background: var(--md-sys-color-surface, #0d0d10);
+    background: #0a0a0e !important;
     color: var(--mob-text);
     transform: translateY(105%);
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -868,11 +933,12 @@ body.riff-web-mode .app-layout {
   .mob-np-backdrop {
     position: absolute;
     inset: -40px;
+    background-color: #0a0a0e;
     background-size: cover;
     background-position: center;
-    filter: blur(60px) saturate(1.4) brightness(0.42);
-    transform: scale(1.15);
-    opacity: 0.85;
+    filter: blur(64px) saturate(1.45) brightness(0.45);
+    transform: scale(1.2);
+    opacity: 0.78;
     pointer-events: none;
     z-index: 0;
     transition: background-image 350ms ease;
@@ -881,7 +947,7 @@ body.riff-web-mode .app-layout {
   .mob-np-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(10, 10, 14, 0.35) 0%, rgba(10, 10, 14, 0.78) 65%, rgba(10, 10, 14, 0.96) 100%);
+    background: linear-gradient(180deg, rgba(10, 10, 14, 0.42) 0%, rgba(10, 10, 14, 0.82) 60%, rgba(10, 10, 14, 0.98) 100%);
     pointer-events: none;
     z-index: 1;
   }
@@ -1053,8 +1119,8 @@ body.riff-web-mode .app-layout {
   .mob-np-seek {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-bottom: 18px;
+    gap: 8px;
+    margin-bottom: 20px;
     flex-shrink: 0;
   }
 
@@ -1064,19 +1130,20 @@ body.riff-web-mode .app-layout {
     width: 100%;
     height: 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(to right, #ffffff var(--seek-pct, 0%), rgba(255, 255, 255, 0.22) var(--seek-pct, 0%));
     outline: none;
     cursor: pointer;
+    margin: 10px 0;
   }
 
   .mob-np-range::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
   }
 
   .mob-np-times {

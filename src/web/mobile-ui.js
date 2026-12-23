@@ -16,6 +16,7 @@
     shuffle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
     repeat: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
     chevronDown: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+    arrowLeft: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
     eq: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
     lyrics: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     queue: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><polygon points="16 12 21 15 16 18 16 12" fill="currentColor" stroke="none"/></svg>',
@@ -43,8 +44,129 @@
   function initMobileUI() {
     if (document.getElementById('riff-mobile-nav')) return;
 
-    // 1. Mobile Platform Switcher Button in Top Nav
+    // 1. Mobile Back Button + Platform Switcher Button in Top Nav
     const searchWrapper = document.querySelector('.search-box-wrapper');
+    if (searchWrapper && !document.getElementById('riff-mobile-back-btn')) {
+      const backBtn = document.createElement('button');
+      backBtn.id = 'riff-mobile-back-btn';
+      backBtn.type = 'button';
+      backBtn.title = 'Back';
+      backBtn.setAttribute('aria-label', 'Go back');
+      backBtn.innerHTML = ICONS.arrowLeft;
+      searchWrapper.insertBefore(backBtn, searchWrapper.firstChild);
+
+      backBtn.addEventListener('click', () => handleMobileBackNavigation());
+    }
+
+    // Floating Back button when Riff's fullscreen TV Karaoke / Lyrics overlay is open
+    const tvkBackBtn = document.createElement('button');
+    tvkBackBtn.id = 'riff-mobile-tvk-back';
+    tvkBackBtn.className = 'hidden';
+    tvkBackBtn.type = 'button';
+    tvkBackBtn.setAttribute('aria-label', 'Back');
+    tvkBackBtn.innerHTML = `${ICONS.arrowLeft}<span>Назад</span>`;
+    document.body.appendChild(tvkBackBtn);
+
+    function closeTvKaraokeIfOpen() {
+      const st = window.state;
+      const tvkEl = document.getElementById('tv-karaoke') || document.querySelector('.tv-karaoke.open, .tv-karaoke.active');
+      const isOpen = Boolean((st && st.isTvKaraokeOpen) || (tvkEl && !tvkEl.classList.contains('hidden') && getComputedStyle(tvkEl).display !== 'none'));
+      if (!isOpen) return false;
+      const closeBtn = document.getElementById('tv-karaoke-close') || document.getElementById('btn-tv-karaoke-close') || document.getElementById('btn-playbar-karaoke');
+      if (closeBtn) closeBtn.click();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return true;
+    }
+
+    tvkBackBtn.addEventListener('click', () => {
+      closeTvKaraokeIfOpen();
+      syncMobileBackButtons();
+    });
+
+    function handleMobileBackNavigation() {
+      // 1. Close Cache Drawer if open
+      const cacheDrawer = document.getElementById('riff-cache-drawer-backdrop');
+      if (cacheDrawer && cacheDrawer.classList.contains('open')) {
+        cacheDrawer.classList.remove('open');
+        return true;
+      }
+      // 2. Close TV Karaoke fullscreen if open
+      if (closeTvKaraokeIfOpen()) return true;
+      // 3. Close Mobile Now Playing if open
+      const npEl = document.getElementById('riff-mobile-nowplaying');
+      if (npEl && npEl.classList.contains('open')) {
+        closeNowPlaying();
+        return true;
+      }
+      // 4. Close any open modal backdrop
+      const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
+      if (openModal) {
+        const closeModalBtn = openModal.querySelector('[id*="close"], .modal-close, .close-btn');
+        if (closeModalBtn) closeModalBtn.click();
+        else openModal.classList.add('hidden');
+        return true;
+      }
+      // 5. Clear active search results if showing
+      const searchResults = document.getElementById('search-results-container');
+      const searchClear = document.getElementById('search-clear-btn');
+      if (searchResults && !searchResults.classList.contains('hidden') && !searchResults.classList.contains('view-hidden')) {
+        if (searchClear && !searchClear.classList.contains('hidden')) {
+          searchClear.click();
+          return true;
+        }
+      }
+      // 6. Trigger Riff's built-in back button if enabled
+      const desktopBack = document.getElementById('btn-nav-back');
+      if (desktopBack && !desktopBack.disabled) {
+        desktopBack.click();
+        return true;
+      }
+      // 7. Fallback to Home (discover) if on another view
+      const mc = document.getElementById('main-content');
+      if (mc && mc.getAttribute('data-active-view') !== 'discover') {
+        clickEl('nav-discover');
+        return true;
+      }
+      return false;
+    }
+
+    function syncMobileBackButtons() {
+      const backBtn = document.getElementById('riff-mobile-back-btn');
+      const desktopBack = document.getElementById('btn-nav-back');
+      const mc = document.getElementById('main-content');
+      const searchResults = document.getElementById('search-results-container');
+      const searchOpen = Boolean(searchResults && !searchResults.classList.contains('hidden') && !searchResults.classList.contains('view-hidden'));
+      const activeView = (mc && mc.getAttribute('data-active-view')) || 'discover';
+      const canGoBack = Boolean((desktopBack && !desktopBack.disabled) || searchOpen || activeView !== 'discover');
+      if (backBtn) backBtn.classList.toggle('visible', canGoBack);
+
+      // Sync TV Karaoke floating Back button
+      const st = window.state;
+      const tvkEl = document.getElementById('tv-karaoke');
+      const tvkOpen = Boolean(
+        (st && st.isTvKaraokeOpen) ||
+        (tvkEl && !tvkEl.classList.contains('hidden') && (tvkEl.classList.contains('open') || tvkEl.classList.contains('active') || tvkEl.style.display === 'flex'))
+      );
+      tvkBackBtn.classList.toggle('hidden', !tvkOpen);
+    }
+
+    // Intercept phone hardware / swipe Back gesture via History API
+    function pushMobileHistoryTrap() {
+      try {
+        if (window.innerWidth <= MOBILE_BP) {
+          window.history.pushState({ riffMobileOverlay: true }, '');
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      if (window.innerWidth > MOBILE_BP) return;
+      const handled = handleMobileBackNavigation();
+      if (handled) {
+        setTimeout(syncMobileBackButtons, 60);
+      }
+    });
+
     if (searchWrapper && !document.getElementById('riff-mobile-platform-btn')) {
       const platBtn = document.createElement('button');
       platBtn.id = 'riff-mobile-platform-btn';
@@ -245,6 +367,7 @@
     }
 
     function openNowPlaying(initialTab = 'player') {
+      if (!np.classList.contains('open')) pushMobileHistoryTrap();
       np.classList.add('open');
       setNpTab(initialTab);
       renderMobileQueue();
@@ -423,6 +546,7 @@
     document.body.appendChild(drawerBackdrop);
 
     function openCacheDrawer() {
+      if (!drawerBackdrop.classList.contains('open')) pushMobileHistoryTrap();
       renderCacheDrawer();
       drawerBackdrop.classList.add('open');
     }
@@ -629,6 +753,8 @@
     seekRange.addEventListener('pointerdown', () => { isSeeking = true; });
     seekRange.addEventListener('touchstart', () => { isSeeking = true; }, { passive: true });
     seekRange.addEventListener('input', () => {
+      const valPct = (Number(seekRange.value) / 1000) * 100;
+      seekRange.style.setProperty('--seek-pct', `${valPct.toFixed(1)}%`);
       if (!audioEl || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
       const targetTime = (Number(seekRange.value) / 1000) * audioEl.duration;
       const curEl = document.getElementById('mob-np-cur');
@@ -684,9 +810,27 @@
       });
     }
 
+    function getCleanArtistText(artistEl) {
+      const st = window.state;
+      if (st && st.currentTrack && st.currentTrack.artist) {
+        return String(st.currentTrack.artist).trim();
+      }
+      if (!artistEl) return 'Select a track to listen';
+      const clone = artistEl.cloneNode(true);
+      clone.querySelectorAll('.explicit-badge, .explicit-tag, [class*="explicit"]').forEach((n) => n.remove());
+      return (clone.textContent || '').trim() || 'Select a track to listen';
+    }
+
+    function parseTimeLabel(str) {
+      const m = String(str || '').trim().match(/^(\d+):(\d{2})$/);
+      if (!m) return 0;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
     // Continuous state mirror (playbar DOM + audio element -> Mobile Mini-Player, Now Playing, & Media Session API)
     let lastMediaMetaKey = '';
     function syncPlaybackUI() {
+      syncMobileBackButtons();
       const titleEl = document.getElementById('playbar-title');
       const artistEl = document.getElementById('playbar-artist');
       const artEl = document.getElementById('playbar-artwork');
@@ -694,9 +838,12 @@
       const shufBtn = document.getElementById('btn-shuffle');
       const repBtn = document.getElementById('btn-repeat');
 
-      const title = (titleEl && titleEl.textContent.trim()) || 'No track playing';
-      const artist = (artistEl && artistEl.textContent.trim()) || 'Select a track to listen';
-      const artSrc = (artEl && artEl.getAttribute('src') && artEl.style.display !== 'none') ? artEl.src : '';
+      const st = window.state;
+      const title = (st && st.currentTrack && st.currentTrack.title) || (titleEl && titleEl.textContent.trim()) || 'No track playing';
+      const artist = getCleanArtistText(artistEl);
+      const artSrc = (artEl && artEl.getAttribute('src') && artEl.style.display !== 'none')
+        ? artEl.src
+        : ((st && st.currentTrack && (st.currentTrack.thumbnail || st.currentTrack.localThumbnail)) || '');
       const isPlaying = !!(audioEl && !audioEl.paused && !audioEl.ended && audioEl.readyState > 0);
       const isFav = !!(favBtn && (favBtn.classList.contains('active') || favBtn.classList.contains('favorited') || favBtn.classList.contains('is-favorite')));
 
@@ -760,22 +907,28 @@
       if (nShuf && shufBtn) nShuf.classList.toggle('active', shufBtn.classList.contains('active'));
       if (nRep && repBtn) nRep.classList.toggle('active', repBtn.classList.contains('active') || repBtn.classList.contains('repeat-one'));
 
-      // Update Progress & Times
-      if (audioEl) {
-        const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
-        const cur = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
-        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-        const fill = document.getElementById('mob-mini-progress-fill');
-        if (fill) fill.style.width = `${pct.toFixed(2)}%`;
+      // Update Progress & Times (with fallback to Riff's #time-current / #time-duration)
+      const domCurText = (document.getElementById('time-current') || {}).textContent || '';
+      const domDurText = (document.getElementById('time-duration') || {}).textContent || '';
+      const trackDur = (st && st.currentTrack && Number(st.currentTrack.duration)) || 0;
+      const rawDur = (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0)
+        ? audioEl.duration
+        : (parseTimeLabel(domDurText) || trackDur);
+      const rawCur = (audioEl && Number.isFinite(audioEl.currentTime) && (audioEl.currentTime > 0 || !domCurText))
+        ? audioEl.currentTime
+        : parseTimeLabel(domCurText);
+      const pct = rawDur > 0 ? Math.min(100, Math.max(0, (rawCur / rawDur) * 100)) : 0;
+      const fill = document.getElementById('mob-mini-progress-fill');
+      if (fill) fill.style.width = `${pct.toFixed(2)}%`;
 
-        if (!isSeeking) {
-          seekRange.value = dur > 0 ? Math.round((cur / dur) * 1000) : 0;
-          const curEl = document.getElementById('mob-np-cur');
-          if (curEl) curEl.textContent = formatTime(cur);
-        }
-        const durEl = document.getElementById('mob-np-dur');
-        if (durEl) durEl.textContent = formatTime(dur);
+      if (!isSeeking) {
+        seekRange.value = rawDur > 0 ? Math.round((rawCur / rawDur) * 1000) : 0;
+        seekRange.style.setProperty('--seek-pct', `${pct.toFixed(1)}%`);
+        const curEl = document.getElementById('mob-np-cur');
+        if (curEl) curEl.textContent = formatTime(rawCur);
       }
+      const durEl = document.getElementById('mob-np-dur');
+      if (durEl) durEl.textContent = formatTime(rawDur);
 
       // Sync Media Session API for Lock Screen / Bluetooth controls
       if ('mediaSession' in navigator) {
